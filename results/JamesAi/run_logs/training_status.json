@@ -1,0 +1,29 @@
+{
+    "JamesAi": {
+        "checkpoints": [
+            {
+                "steps": 528,
+                "file_path": "results\\JamesAi\\JamesAi\\JamesAi-528.onnx",
+                "reward": -2.367193879337486,
+                "creation_time": 1782229844.1805878,
+                "auxillary_file_paths": [
+                    "results\\JamesAi\\JamesAi\\JamesAi-528.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 528,
+            "file_path": "results\\JamesAi\\JamesAi.onnx",
+            "reward": -2.367193879337486,
+            "creation_time": 1782229844.1805878,
+            "auxillary_file_paths": [
+                "results\\JamesAi\\JamesAi\\JamesAi-528.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.2.0.dev0",
+        "torch_version": "1.13.1+cpu"
+    }
+}
