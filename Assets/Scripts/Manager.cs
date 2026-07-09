@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class Manager : MonoBehaviour
 {
-    [SerializeField] GameObject playerParent;
-    [SerializeField] PlayerScript[] playerScripts;
+    //[SerializeField] GameObject playerParent;
+    [SerializeField] PlayerScript playerScript;
     [SerializeField] TileSpawner tileSpawner;
     [SerializeField] CameraMovement camMovement;
 
@@ -12,6 +12,8 @@ public class Manager : MonoBehaviour
     [SerializeField] GameObject highScoreText;
     [SerializeField] GameObject titleText;
     [SerializeField] GameObject deathText;
+
+    [SerializeField] GameObject highScoreOutOfText;
 
     int score = 0;
     [SerializeField] int highScore = 0;
@@ -21,25 +23,27 @@ public class Manager : MonoBehaviour
     [SerializeField] GameObject[] cosmetics;
     //requirements for each cosmetics
     [SerializeField] int[] highScoreRequirements;
+    
 
     //public bool isPlaying;
 
     public bool isRecordingArena = false;
 
-    int numberOfAisDone = 0;
+    //int numberOfAisDone = 0;
 
-    float maxX = 12;
+    //float maxX = 12;
 
     private void Awake()
     {
-       /* playerScripts = playerParent.GetComponentsInChildren<PlayerScript>();
+        /* playerScripts = playerParent.GetComponentsInChildren<PlayerScript>();
 
-        Debug.Log("Found players: " + playerScripts.Length);
+         Debug.Log("Found players: " + playerScripts.Length);
 
-        foreach (var p in playerScripts)
-        {
-            Debug.Log(p.name);
-        }*/
+         foreach (var p in playerScripts)
+         {
+             Debug.Log(p.name);
+         }*/
+        setHighScoreOutOfText(highScoreRequirements[tileSpawner.currentStage]);
 
         if (isRecordingArena)
         {
@@ -55,7 +59,7 @@ public class Manager : MonoBehaviour
     {
         if(isRecordingArena && Input.GetKeyDown(KeyCode.R))
         {
-            numberOfAisDone = playerScripts.Length;
+            //numberOfAisDone = playerScripts.Length;
             ResetGame();
         }
     }
@@ -72,23 +76,22 @@ public class Manager : MonoBehaviour
     public void ResetGame()
     {
         
-        numberOfAisDone++;
+        /*numberOfAisDone++;
 
         Debug.Log($"ResetGame called: {numberOfAisDone}/{playerScripts.Length}");
 
         if (numberOfAisDone == playerScripts.Length)
         {
-            Debug.Log("ACTUALLY RESETTING");
-            maxX = 12;
-            numberOfAisDone = 0;
+            Debug.Log("ACTUALLY RESETTING");*/
+            //maxX = 12;
+            //numberOfAisDone = 0;
             score = 0;
             addScore(0);
 
-            foreach (PlayerScript playerScript in playerScripts)
-            {
-                playerScript.ResetPlayer();
-            }
+            
+            playerScript.ResetPlayer();
 
+            ChangeCosmetics();
             tileSpawner.ResetTiles();
             
             // scoreText.gameObject.SetActive(false);
@@ -97,8 +100,10 @@ public class Manager : MonoBehaviour
                 titleText.gameObject.SetActive(true);
             }
 
-            ChangeCosmetics();
-        }
+            
+
+            camMovement.ResetCamera();
+        //}
         
     }
 
@@ -114,22 +119,37 @@ public class Manager : MonoBehaviour
         }
         if (score > highScore)
         {
-            highScore = score;
-            if (isRecordingArena)
-            {
-                foreach (TextMeshProUGUI t in highScoreText.GetComponentsInChildren<TextMeshProUGUI>())
-                {
-                    t.text = highScore.ToString().Replace("0", "O");
-                }
-            }
+           setHighScore(score);
         }
 
         // add 1 tile, and remove 1 behind
-        //tileSpawner.RemoveFirstTile();
-        
-        
+        tileSpawner.RemoveFirstTile();
+        tileSpawner.SpawnTile();
+
+
     }
-    public void addOneTile(float x)
+    public void setHighScore(int highscore)
+    {
+        highScore = highscore;
+        if (isRecordingArena)
+        {
+            foreach (TextMeshProUGUI t in highScoreText.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                t.text = highScore.ToString().Replace("0", "O");
+            }
+        }
+    }
+    public void setHighScoreOutOfText(int highscore)
+    {
+        if (isRecordingArena)
+        {
+            foreach (TextMeshProUGUI t in highScoreOutOfText.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                t.text = highscore.ToString().Replace("0", "O");
+            }
+        }
+    }
+    /*public void addOneTile(float x)
     {
         float minX = -100000;
         foreach(PlayerScript playerScript in playerScripts)
@@ -148,7 +168,7 @@ public class Manager : MonoBehaviour
             maxX = x;
             tileSpawner.SpawnTile();
         }
-    }
+    }*/
 
     public void addToDeathScore()
     {
@@ -164,17 +184,38 @@ public class Manager : MonoBehaviour
 
     private void ChangeCosmetics()
     {
-        if(highScore >= highScoreRequirements[0])
+        if(tileSpawner.currentStage < highScoreRequirements.Length)
         {
-            cosmetics[0].SetActive(false);
+            if (highScore >= highScoreRequirements[0])
+            {
+                cosmetics[0].SetActive(false);
+            }
+            if (highScore >= highScoreRequirements[tileSpawner.currentStage])
+            {
+                Debug.Log("hit a new highscore");
+                cosmetics[tileSpawner.currentStage + 1].SetActive(true);
+
+                tileSpawner.newStage();
+                setHighScore(0);
+
+                if(tileSpawner.currentStage < highScoreRequirements.Length)
+                    setHighScoreOutOfText(highScoreRequirements[tileSpawner.currentStage]);
+            }
         }
-        for (int i = 0; i < highScoreRequirements.Length; i++)
+        
+        /*for (int i = 0; i < highScoreRequirements.Length; i++)
         {
             if(highScore >= highScoreRequirements[i])
             {
+                Debug.Log("hit a new highscore");
                 cosmetics[i + 1].SetActive(true);
+                tileSpawner.newStage();
+                setHighScore(0);
+                break;
             }
-        }
+        }*/
+        
+       
     }
 
 }

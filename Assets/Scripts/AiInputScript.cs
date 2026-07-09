@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using TMPro;
@@ -23,6 +24,8 @@ public class AiInputScript : Agent
     List<Vector3> directions = new List<Vector3> { new Vector3(0, 0, 0), new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1) };
 
     [SerializeField] TextMeshProUGUI aiScoreText;
+
+    private float actionCooldown = 0f;
     public override void Initialize()
     {
         base.Initialize();
@@ -214,7 +217,7 @@ public class AiInputScript : Agent
     {
         while (list.Count < amount)
         {
-            list.Add(-999);
+            list.Add(-10);
         }
         foreach (float v in list)
         {
@@ -225,7 +228,7 @@ public class AiInputScript : Agent
     {
         while (list.Count < amount)
         {
-            list.Add(new Vector2(-999, -999));
+            list.Add(new Vector2(-10, -10));
         }
         foreach (Vector2 v in list)
         {
@@ -236,7 +239,7 @@ public class AiInputScript : Agent
     {
         while (list.Count < amount)
         {
-            list.Add(new Vector4(-999, -999, -999, -999));
+            list.Add(new Vector4(-10, -10, -10, -10));
         }
         foreach (Vector4 v in list)
         {
@@ -282,14 +285,40 @@ public class AiInputScript : Agent
         }
         return edges;
     }
-    public override void OnActionReceived(ActionBuffers actions)
+    /*public override void OnActionReceived(ActionBuffers actions)
     {
-
         playerScript.moveInput = directions[actions.DiscreteActions[0]];
         
+        if(actions.DiscreteActions[0] == 0)
+        {
+            AiAddReward(-0.004f);
+        }
         
     }
+    */
 
+   /* public override void OnActionReceived(ActionBuffers actions)
+    {
+        int action = actions.DiscreteActions[0];
+        playerScript.moveInput = directions[action];
+
+        AiAddReward(-0.004f);
+
+        if (action == 0 && !playerScript.isMoving)
+        {
+            // Force the player script to wait a brief moment before RequestDecision can trigger again
+            StartCoroutine(WaitAFramesForDecision());
+        }
+    }*/
+
+    IEnumerator WaitAFramesForDecision()
+    {
+        playerScript.isMoving = true; // Trick FixedUpdate into waiting
+        yield return new WaitForSeconds(0.2f); // Rest for a fifth of a second
+        playerScript.isMoving = false;
+    }
+
+    //
     public override void OnEpisodeBegin()
     {
         totalReward = 0;
@@ -307,15 +336,44 @@ public class AiInputScript : Agent
         EndEpisode();
     }
 
+
+
+    public override void OnActionReceived(ActionBuffers actions)
+    {
+        int action = actions.DiscreteActions[0];
+
+        playerScript.moveInput = directions[action];
+
+        AiAddReward(-0.004f);
+
+        if (action == 0)
+        {
+            actionCooldown = 0.2f;
+        }
+    }
+
     private void FixedUpdate()
+    {
+        if (actionCooldown > 0f)
+        {
+            actionCooldown -= Time.fixedDeltaTime;
+        }
+
+        if (!playerScript.isDead && !playerScript.isMoving && actionCooldown <= 0f)
+        {
+            RequestDecision();
+        }
+    }
+
+    /*private void FixedUpdate()
     {
         if(!playerScript.isDead && !playerScript.isMoving)
         {
             RequestDecision();
         }
 
-        AiAddReward(-0.00001f);
-    }
+        //AiAddReward(-0.004f);
+    }*/
     private void Update()
     {
         

@@ -53,7 +53,7 @@ public class PlayerScript : MonoBehaviour
     //ai
     [SerializeField] AiInputScript aiScript;
     public int[] aiDirections = new int[4];
-    public bool isPlayer1;
+    //public bool isPlayer1;
 
     public bool isPlaying;
 
@@ -77,7 +77,6 @@ public class PlayerScript : MonoBehaviour
 
     public void ResetPlayer()
     {
-        cam.ResetCamera();
         isPlaying = false;
         previousPos = new Vector2(transform.position.x, transform.position.z);
         transform.parent = null;
@@ -148,18 +147,15 @@ public class PlayerScript : MonoBehaviour
                 transform.parent = null;
 
                 //sound
-                if (isPlayer1)
-                {
-                    jumpSound.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
-                    jumpSound.Play();
-                }
+                jumpSound.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
+                jumpSound.Play();
+                
                     
 
                 if (!isPlaying)
                 {
                     isPlaying = true;
-                    if(isPlayer1)
-                        manager.StartGame();
+                    manager.StartGame();
                 }
             }
 
@@ -186,23 +182,23 @@ public class PlayerScript : MonoBehaviour
                 checkDirections();
 
                 //tilespawner
-                manager.addOneTile(transform.position.x);
+                //manager.addOneTile(transform.position.x);
 
                 //Score
-                if (previousPos.x > transform.position.x && aiScript.gameObject.activeSelf)
+                /*if (previousPos.x > transform.position.x && aiScript.gameObject.activeSelf)
                 {
                     aiScript.AiAddReward(0.1f);
                 }
                 else if (previousPos.x < transform.position.x && aiScript.gameObject.activeSelf)
                 {
                     aiScript.AiAddReward(-0.1f);
-                }
+                }*/
                 previousPos = new Vector2(transform.position.x, transform.position.z);
                 if (gameObject.transform.position.x < maxX)
                 {
                     maxX = gameObject.transform.position.x;
-                    if(isPlayer1)
-                        manager.addScore(1);
+                    
+                    manager.addScore(1);
                     if (aiScript.gameObject.activeSelf)
                         aiScript.AiAddReward(1);
                 }
@@ -213,8 +209,8 @@ public class PlayerScript : MonoBehaviour
                     if (hit.transform.gameObject.CompareTag("Water")){
                         anim.SetTrigger("DieToDrowning");
                         Die();
-                        if (isPlayer1)
-                            splashSound.Play();
+                        
+                        splashSound.Play();
                         
                     }
                     if (hit.transform.gameObject.CompareTag("Log"))
@@ -271,8 +267,8 @@ public class PlayerScript : MonoBehaviour
     public void DieToEagle()
     {
         eagle.transform.parent = null;
-        if (isPlayer1)
-            eagleSound.Play();
+        
+        eagleSound.Play();
 
         eagle.SetActive(true);
         eagle.transform.position = transform.position + eagleOffset;
@@ -288,8 +284,8 @@ public class PlayerScript : MonoBehaviour
 
     void Die()
     {
-        if(isPlayer1)
-            manager.addToDeathScore();
+        
+        manager.addToDeathScore();
 
         if (aiScript.gameObject.activeSelf)
             aiScript.AiAddReward(-2f);
@@ -315,16 +311,16 @@ public class PlayerScript : MonoBehaviour
                 anim.SetTrigger("DieToCar");
                 transform.parent = null;
                 Die();
-                if(isPlayer1)
-                    squishSound.Play();
+                
+                squishSound.Play();
             }
             if (other.gameObject.CompareTag("Wall"))
             {
                 transform.parent = null;
                 anim.SetTrigger("DieToDrowning");
                 Die();
-                if (isPlayer1)
-                    splashSound.Play();
+                
+                splashSound.Play();
             }
         }
 

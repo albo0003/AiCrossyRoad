@@ -9,7 +9,7 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] float moveToPlayerSpeed;
     [SerializeField] float forwardSpeed;
 
-     Vector3 startPos;
+    [SerializeField] Vector3 startPos;
 
     [SerializeField] float YZoomInPos;
 
@@ -29,8 +29,8 @@ public class CameraMovement : MonoBehaviour
         if (player.GetComponent<PlayerScript>().isPlaying)
         {
             Vector3 goToPos = new Vector3(player.transform.position.x + offset.x, transform.position.y, player.transform.position.z + offset.z);
-            if(goToPos.z > 7.2f)
-                goToPos.z = 7.2f;
+            if(goToPos.z > startPos.z + 4.3f)
+                goToPos.z = startPos.z + 4.3f;
 
             //if dead zoom in
             if (player.GetComponent<PlayerScript>().isDead)

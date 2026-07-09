@@ -31,6 +31,9 @@ public class TileSpawner : MonoBehaviour
     public List<GameObject> logs = new List<GameObject>();
     public List<GameObject> lillipads = new List<GameObject>();
 
+    //break it up into first only grass, then also road, then also train and wate
+    public int currentStage = 0; 
+
     private void Awake()
     {
         AwakeSpawnTiles();
@@ -180,7 +183,12 @@ public class TileSpawner : MonoBehaviour
                 currentChance += chanceOfPick[i];
                 if(randomNumber <= currentChance)
                 {
-                    nextTileType = i;
+                    if (currentStage == 0)
+                        nextTileType = 0;
+                    else if (currentStage == 1 && i == 3)
+                        nextTileType = 2;
+                    else
+                        nextTileType = i;
                     break;
                 }
             }
@@ -204,5 +212,10 @@ public class TileSpawner : MonoBehaviour
                     queue.Add(0);
             }
         }
+    }
+
+    public void newStage()
+    {
+        currentStage++;
     }
 }

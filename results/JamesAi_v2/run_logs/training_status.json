@@ -1,0 +1,56 @@
+{
+    "JamesAi": {
+        "checkpoints": [
+            {
+                "steps": 54218,
+                "file_path": "results\\JamesAi_v2\\JamesAi\\JamesAi-54218.onnx",
+                "reward": 0.592932237284725,
+                "creation_time": 1783447026.130399,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v2\\JamesAi\\JamesAi-54218.pt"
+                ]
+            },
+            {
+                "steps": 75324,
+                "file_path": "results\\JamesAi_v2\\JamesAi\\JamesAi-75324.onnx",
+                "reward": 1.0812105567831742,
+                "creation_time": 1783461362.6894886,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v2\\JamesAi\\JamesAi-75324.pt"
+                ]
+            },
+            {
+                "steps": 256876,
+                "file_path": "results\\JamesAi_v2\\JamesAi\\JamesAi-256876.onnx",
+                "reward": 0.5958616946266942,
+                "creation_time": 1783513351.0256362,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v2\\JamesAi\\JamesAi-256876.pt"
+                ]
+            },
+            {
+                "steps": 397664,
+                "file_path": "results\\JamesAi_v2\\JamesAi\\JamesAi-397664.onnx",
+                "reward": 0.7741667206088702,
+                "creation_time": 1783528607.1063056,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v2\\JamesAi\\JamesAi-397664.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 397664,
+            "file_path": "results\\JamesAi_v2\\JamesAi.onnx",
+            "reward": 0.7741667206088702,
+            "creation_time": 1783528607.1063056,
+            "auxillary_file_paths": [
+                "results\\JamesAi_v2\\JamesAi\\JamesAi-397664.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.2.0.dev0",
+        "torch_version": "1.13.1+cpu"
+    }
+}

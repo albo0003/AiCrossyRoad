@@ -2,22 +2,40 @@
     "JamesAi": {
         "checkpoints": [
             {
-                "steps": 528,
-                "file_path": "results\\JamesAi\\JamesAi\\JamesAi-528.onnx",
-                "reward": -2.367193879337486,
-                "creation_time": 1782229844.1805878,
+                "steps": 76352,
+                "file_path": "results\\JamesAi\\JamesAi\\JamesAi-76352.onnx",
+                "reward": -0.5235502109971157,
+                "creation_time": 1782498263.7011163,
                 "auxillary_file_paths": [
-                    "results\\JamesAi\\JamesAi\\JamesAi-528.pt"
+                    "results\\JamesAi\\JamesAi\\JamesAi-76352.pt"
+                ]
+            },
+            {
+                "steps": 307879,
+                "file_path": "results\\JamesAi\\JamesAi\\JamesAi-307879.onnx",
+                "reward": -0.12995555681468796,
+                "creation_time": 1782556230.2605238,
+                "auxillary_file_paths": [
+                    "results\\JamesAi\\JamesAi\\JamesAi-307879.pt"
+                ]
+            },
+            {
+                "steps": 307894,
+                "file_path": "results\\JamesAi\\JamesAi\\JamesAi-307894.onnx",
+                "reward": -1.839991807937622,
+                "creation_time": 1783355457.9770877,
+                "auxillary_file_paths": [
+                    "results\\JamesAi\\JamesAi\\JamesAi-307894.pt"
                 ]
             }
         ],
         "final_checkpoint": {
-            "steps": 528,
+            "steps": 307894,
             "file_path": "results\\JamesAi\\JamesAi.onnx",
-            "reward": -2.367193879337486,
-            "creation_time": 1782229844.1805878,
+            "reward": -1.839991807937622,
+            "creation_time": 1783355457.9770877,
             "auxillary_file_paths": [
-                "results\\JamesAi\\JamesAi\\JamesAi-528.pt"
+                "results\\JamesAi\\JamesAi\\JamesAi-307894.pt"
             ]
         }
     },
