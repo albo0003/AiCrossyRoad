@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1176146322943378324}
   - component: {fileID: 1102863313041504509}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Log
-  m_TagString: Untagged
+  m_TagString: Log
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -44,3 +44,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a14e8a56157647d4f85c02ac57c9fdb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  speed: 0
+  logSpawner: {fileID: 0}

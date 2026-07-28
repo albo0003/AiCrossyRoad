@@ -34,7 +34,7 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] Vector3 eagleOffset;
 
     //score and reset
-    Vector3 startPosition;
+    public Vector3 startPosition;
     Quaternion startRotation;
     public float maxX;
     public Vector2 previousPos;
@@ -144,13 +144,23 @@ public class PlayerScript : MonoBehaviour
                 // isCharging = false;
                 moveDirection = Vector3.zero;
 
+                //discorage from going left or right on log
+                if (transform.parent != null && transform.parent.CompareTag("Log"))
+                {
+                    if (moveInput.z != 0)
+                    {
+                        aiScript.AiAddReward(-0.1f);
+                    }
+                }
+
                 transform.parent = null;
 
                 //sound
                 jumpSound.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
                 jumpSound.Play();
+
                 
-                    
+
 
                 if (!isPlaying)
                 {
@@ -163,7 +173,7 @@ public class PlayerScript : MonoBehaviour
             checkDirections();
 
         }
-        else if (isMoving)
+        else if (isMoving && !isDead)
         {
             //Move over time
             if(transform.position != moveToPos || transform.rotation != toRotation || !anim.GetCurrentAnimatorStateInfo(0).IsName("Idle"))
@@ -202,25 +212,37 @@ public class PlayerScript : MonoBehaviour
                     if (aiScript.gameObject.activeSelf)
                         aiScript.AiAddReward(1);
                 }
+                //check if on edge
+                if(gameObject.transform.position.z - startPosition.z <= -3 || gameObject.transform.position.z - startPosition.z >= 4)
+                {
+                    if (aiScript.gameObject.activeSelf)
+                        aiScript.AiAddReward(-0.02f);
+                }
+                
 
                 //check if hitting some water stuff and either die or float
                 if (Physics.Raycast(transform.position, -transform.up, out hit, rayMaxDistance, riverRayLayerMask))
                 {
                     if (hit.transform.gameObject.CompareTag("Water")){
+                        
                         anim.SetTrigger("DieToDrowning");
                         Die();
-                        
+                        transform.parent = null;
+
                         splashSound.Play();
                         
                     }
                     if (hit.transform.gameObject.CompareTag("Log"))
                     {
+                        
                         transform.parent = hit.transform;
                     }
                     if (hit.transform.gameObject.CompareTag("LilliPad"))
                     {
+                        
                         hit.transform.gameObject.GetComponent<Animator>().SetTrigger("GetJumpedOn");
                         anim.SetTrigger("JumpLilliOnPad");
+                        anim.ResetTrigger("Jump");
                     }
                 }
             }

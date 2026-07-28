@@ -8,6 +8,7 @@ using Unity.MLAgents.Actuators;
 using Unity.MLAgents.Sensors;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using static UnityEngine.GraphicsBuffer;
 
 public class AiInputScript : Agent
@@ -26,6 +27,35 @@ public class AiInputScript : Agent
     [SerializeField] TextMeshProUGUI aiScoreText;
 
     private float actionCooldown = 0f;
+
+    
+    [SerializeField] LayerMask detectionLayerMask;
+
+    //debug observations 
+    [SerializeField] GameObject showAiObservationsGameobject;
+    [SerializeField] Image imagePrefab;
+    List<Image> gridImages = new List<Image>();
+    [SerializeField] float offset;
+    [SerializeField] bool showDebug;
+
+    private void Awake()
+    {
+        if (showDebug)
+        {
+            Vector3 pos = new Vector3(0, 0, 0);
+            for (int i = 0; i < 5; i++)
+            {
+                for (int k = 0; k < 5; k++)
+                {
+                    gridImages.Add(Instantiate(imagePrefab, showAiObservationsGameobject.transform));
+                    gridImages[gridImages.Count - 1].transform.position += pos;
+
+                    pos += new Vector3(offset, 0, 0);
+                }
+                pos = new Vector3(0, pos.y - offset, 0);
+            }
+        }
+    }
     public override void Initialize()
     {
         base.Initialize();
@@ -37,7 +67,7 @@ public class AiInputScript : Agent
         //playpos - lastpos
         sensor.AddObservation(playerScript.previousPos.x - player.transform.position.x);
         sensor.AddObservation(playerScript.previousPos.y - player.transform.position.z);
-        sensor.AddObservation(player.transform.position.z);
+        sensor.AddObservation(player.transform.position.z - playerScript.startPosition.z);
 
         //playerX pos compared to maxX
         sensor.AddObservation(playerScript.maxX - player.transform.position.x);
@@ -48,233 +78,137 @@ public class AiInputScript : Agent
         //i realize i am stupid and should have made an inherited class (Tile) from the start, but whos gonna read this code anyway?
         //grass obstacles
 
-        //instead i give directions it can go
+        // --- 5x5 Local Radar Grid (25 observations) ---
+        // Snap the center point of our grid to the player's closest whole grid square
+        float centerX = Mathf.Round(player.transform.position.x);
+        float centerZ = Mathf.Round(player.transform.position.z);
 
-        foreach(int i in playerScript.aiDirections)
+        // Scan from 2 tiles behind to 2 tiles ahead (-2 to +2)
+        for (int x = -2; x <= 2; x++)
         {
-            sensor.AddObservation(i);
-        }
-
-        /*List<Vector2> obstacleCordinates = new List<Vector2>();
-        if (tileSpawner.grassTiles != null)
-        {
-            List<GameObject> unsortedObstacles = new List<GameObject>();
-
-            foreach (GameObject grassTile in tileSpawner.grassTiles)
+            for (int z = -2; z <= 2; z++)
             {
-                GrassSpawner grassSpawner = grassTile.GetComponentInChildren<GrassSpawner>();
+                Vector3 checkPosition = new Vector3(centerX + x, player.transform.position.y, centerZ + z);
 
-                foreach(GameObject g in grassSpawner.obstacles) 
-                { 
-                    unsortedObstacles.Add(g);
-                }
-
-            }
-            List<GameObject> obstacles = SortListByClosest(unsortedObstacles);
-
-            foreach (GameObject g in obstacles)
-            {
-                if (obstacleCordinates.Count >= 4)
-                    break;
-
-                obstacleCordinates.Add(new Vector2(g.transform.position.x - player.transform.position.x, g.transform.position.z - player.transform.position.z));
-            }
-        }
-        AddListToObservation(obstacleCordinates, sensor, 4);*/
-
-        //cars on roads
-        List<Vector4> carCordinates = new List<Vector4>();
-        if (tileSpawner.roads != null)
-        {
-            List<GameObject> unsortedCars = new List<GameObject>();
-
-            foreach (GameObject roadTile in tileSpawner.roads)
-            {
-                CarSpawner carSpawner = roadTile.GetComponentInChildren<CarSpawner>();
-
-                
-
-                foreach(GameObject g in carSpawner.cars)
+                // Read what state this exact grid square is in
+                float cellValue = GetGridCellValue(checkPosition);
+                if (showDebug)
                 {
-                    unsortedCars.Add(g);
+                    setColor(gridImages[(x + 2) * 5 + z + 2], cellValue);
                 }
-            }
-            List<GameObject> cars = SortListByClosest(unsortedCars);
-
-            foreach (GameObject g in cars)
-            {
-                if (carCordinates.Count >= 6)
-                    break;
-
-                Edge[] carEdges = SortEdgesByLeftRight(g.GetComponentsInChildren<Edge>());
-
-                // x, edge 1.z, edge 2.z, speed
-                carCordinates.Add(new Vector4(g.transform.position.x - player.transform.position.x, carEdges[0].transform.position.z - player.transform.position.z, carEdges[1].transform.position.z - player.transform.position.z, g.GetComponent<Car>().speed));
+                sensor.AddObservation(cellValue);
             }
         }
-        AddListToObservation(carCordinates, sensor, 6);
 
-        //Trains
-        List<Vector2> trainCordinates = new List<Vector2>();
-        if (tileSpawner.trains != null)
+    }
+    void setColor(Image image, float value)
+    {
+        if(value == 0)
+            image.color = Color.green;
+        if(value == 1)
+            image.color = Color.red;
+        if (value == -1)
+            image.color = Color.black;
+        if (value == 2)
+            image.color = Color.yellow;
+        if(value == 3)
+            image.color = Color.blue;
+        if(value == 4)
+            image.color = Color.magenta;
+        if (value == 5)
+            image.color = Color.gray;
+        if (value == -5)
+            image.color = Color.cyan;
+    }
+    private float GetGridCellValue(Vector3 targetPos)
+    {
+        // Cast a small physics bubble right at the center of the grid square
+        //Collider[] colliders = Physics.OverlapSphere(targetPos, 0.4f, detectionLayerMask);
+        //Collider[] colliders = Physics.OverlapSphere(targetPos, 0.4f, detectionLayerMask, QueryTriggerInteraction.Collide);
+        Vector3 boxHalfExtents = new Vector3(0.4f, 2.0f, 0.4f);
+
+        // We center the box slightly higher/lower around targetPos to capture everything
+        Collider[] colliders = Physics.OverlapBox(targetPos, boxHalfExtents, Quaternion.identity, detectionLayerMask, QueryTriggerInteraction.Collide);
+
+        bool standsOnWater = false;
+        bool hitLog = false;
+        GameObject logHit = null;
+
+        bool hitCar = false;
+        GameObject carHit = null;
+        bool hitTrainTrack = false;
+
+        bool hitWall = false; 
+
+        foreach (var col in colliders)
         {
-            List<GameObject> trains = SortListByClosestOnlyX(tileSpawner.trains);
-
-            foreach (GameObject trainTile in trains)
+            // Immediate deadly threats
+            if (col.CompareTag("Car"))
             {
-                if (trainCordinates.Count >= 2)
-                    break;
-
-                TrainSpawner trainSpawner = trainTile.GetComponentInChildren<TrainSpawner>();
-
-                trainCordinates.Add(new Vector2(trainSpawner.transform.position.x - player.transform.position.x, trainSpawner.alarmIsGoingOff ? 1 : -1));
-
-
+                hitCar = true;
+                carHit = col.gameObject;
+                //return 1f; // Hazard state
             }
-            
-        }
-        AddListToObservation(trainCordinates, sensor, 2);
-        //Logs
-        List<Vector4> logCordinates = new List<Vector4>();
-        if (tileSpawner.logs != null) {
-
-            List<GameObject> unsortedLogs = new List<GameObject>();
-
-            foreach (GameObject logTile in tileSpawner.logs)
+            if (col.CompareTag("TrainTrack") )
             {
-                LogSpawner logSpawner = logTile.GetComponentInChildren<LogSpawner>();
-
-                foreach(GameObject g in logSpawner.logs)
+                if (col.GetComponentInChildren<TrainSpawner>().alarmIsGoingOff)
                 {
-                    unsortedLogs.Add(g);
+                    hitTrainTrack = true;
                 }
-
             }
-            List<GameObject> logs = SortListByClosest(unsortedLogs);
-
-            foreach (GameObject g in logs)
+            // Walls or trees blocking path
+            if (col.CompareTag("Wall"))
             {
-                if (logCordinates.Count >= 6)
-                    break;
-
-                Edge[] logEdges = SortEdgesByLeftRight(g.GetComponentsInChildren<Edge>());
-
-                // x, edge 1.z, edge 2.z, speed
-                logCordinates.Add(new Vector4(g.transform.position.x - player.transform.position.x, logEdges[0].transform.position.z - player.transform.position.z, logEdges[1].transform.position.z - player.transform.position.z, g.GetComponent<Log>().speed));
+                hitWall = true;
+                //return 2f; // Wall/Obstacle state
             }
-        }
-        AddListToObservation(logCordinates, sensor, 6);
-
-
-        //Lillipads
-        List<Vector2> lillipadCordinates = new List<Vector2>();
-        if (tileSpawner.lillipads != null)
-        {
-
-            List<GameObject> unsortedLillipads = new List<GameObject>();
-
-            foreach (GameObject lillipadTile in tileSpawner.lillipads)
+            // Check if it's a river structure
+            if (col.CompareTag("Water"))
             {
-                LilliPadSpawner lillipadSpawner = lillipadTile.GetComponentInChildren<LilliPadSpawner>();
-
-                foreach(GameObject g in lillipadSpawner.lilliPads)
-                {
-                    unsortedLillipads.Add(g);
-                }
-                
+                standsOnWater = true;
             }
-            List<GameObject> lillipads = SortListByClosest(unsortedLillipads);
-
-            foreach (GameObject g in lillipads)
+            if( col.CompareTag("LilliPad"))
             {
-                if (lillipadCordinates.Count >= 6)
-                    break;
-
-                lillipadCordinates.Add(new Vector2(g.transform.position.x - player.transform.position.x, g.transform.position.z - player.transform.position.z));
+                return 0f;
+            }
+            if (col.CompareTag("Log"))
+            {
+                hitLog = true;
+                logHit = col.gameObject;
             }
         }
-        AddListToObservation(lillipadCordinates, sensor, 6);
-
-        //All water tiles
-        List<GameObject> waterTiles = new List<GameObject>();
-        waterTiles.AddRange(tileSpawner.lillipads);
-        waterTiles.AddRange(tileSpawner.logs);
-        waterTiles = SortListByClosestOnlyX(waterTiles);
-
-        List<float> waterCordinates = new List<float>();
-
-        foreach (GameObject g in waterTiles)
+        if (hitCar)
         {
-            if (waterCordinates.Count >= 3)
-                break;
-
-            waterCordinates.Add(g.transform.position.x - player.transform.position.x);
+            if (carHit.transform.parent.eulerAngles.y == 0)
+                return 1f;
+            else
+                return -1f;
         }
-        AddListToObservation(waterCordinates, sensor, 3);
+        if(hitTrainTrack)
+        {
+            return 4f;
+        }
+        if (hitWall)
+        {
+            return 2f;
+        }
+        // Evaluate river mechanics
+        if (hitLog)
+        {
+            if (logHit.transform.parent.eulerAngles.y == 0)
+                return 5f;
+            else
+                return -5f;
+        }
+        if (standsOnWater)
+        {
+            return 3f; // Unsafe water state (Will drown if moves here)
+        }
+        
 
+        return 0f; // Safe open space (Grass, empty road, or lilypad)
     }
-    void AddListToObservation(List<float> list, VectorSensor sensor, int amount)
-    {
-        while (list.Count < amount)
-        {
-            list.Add(-10);
-        }
-        foreach (float v in list)
-        {
-            sensor.AddObservation(v);
-        }
-    }
-    void AddListToObservation(List<Vector2> list, VectorSensor sensor, int amount)
-    {
-        while (list.Count < amount)
-        {
-            list.Add(new Vector2(-10, -10));
-        }
-        foreach (Vector2 v in list)
-        {
-            sensor.AddObservation(v);
-        }
-    }
-    void AddListToObservation(List<Vector4> list, VectorSensor sensor, int amount)
-    {
-        while (list.Count < amount)
-        {
-            list.Add(new Vector4(-10, -10, -10, -10));
-        }
-        foreach (Vector4 v in list)
-        {
-            sensor.AddObservation(v.x);
-            sensor.AddObservation(v.y);
-            sensor.AddObservation(v.z);
-            sensor.AddObservation(v.w);
-        }
-    }
-    List<GameObject> SortListByClosest(List<GameObject> list)
-    {
-        list.Sort((a, b) =>
-        {
-            /*float distA = Vector3.Distance(player.transform.position, a.transform.position);
-            float distB = Vector3.Distance(player.transform.position, b.transform.position);*/
-            float distA = (player.transform.position - a.transform.position).sqrMagnitude;
-            float distB = (player.transform.position - b.transform.position).sqrMagnitude;
 
-            return distA.CompareTo(distB);
-        });
-        return list;
-    }
-    List<GameObject> SortListByClosestOnlyX(List<GameObject> list)
-    {
-        list.Sort((a, b) =>
-        {
-            /*float distA = Vector3.Distance(player.transform.position, a.transform.position);
-            float distB = Vector3.Distance(player.transform.position, b.transform.position);*/
-            float distA = Mathf.Abs(player.transform.position.x - a.transform.position.x);
-            float distB = Mathf.Abs(player.transform.position.x - b.transform.position.x);
-
-            return distA.CompareTo(distB);
-        });
-        return list;
-    }
 
     Edge[] SortEdgesByLeftRight(Edge[] edges)
     {
@@ -285,31 +219,7 @@ public class AiInputScript : Agent
         }
         return edges;
     }
-    /*public override void OnActionReceived(ActionBuffers actions)
-    {
-        playerScript.moveInput = directions[actions.DiscreteActions[0]];
-        
-        if(actions.DiscreteActions[0] == 0)
-        {
-            AiAddReward(-0.004f);
-        }
-        
-    }
-    */
-
-   /* public override void OnActionReceived(ActionBuffers actions)
-    {
-        int action = actions.DiscreteActions[0];
-        playerScript.moveInput = directions[action];
-
-        AiAddReward(-0.004f);
-
-        if (action == 0 && !playerScript.isMoving)
-        {
-            // Force the player script to wait a brief moment before RequestDecision can trigger again
-            StartCoroutine(WaitAFramesForDecision());
-        }
-    }*/
+    
 
     IEnumerator WaitAFramesForDecision()
     {
@@ -344,7 +254,7 @@ public class AiInputScript : Agent
 
         playerScript.moveInput = directions[action];
 
-        AiAddReward(-0.004f);
+        AiAddReward(-0.001f);
 
         if (action == 0)
         {
@@ -365,17 +275,4 @@ public class AiInputScript : Agent
         }
     }
 
-    /*private void FixedUpdate()
-    {
-        if(!playerScript.isDead && !playerScript.isMoving)
-        {
-            RequestDecision();
-        }
-
-        //AiAddReward(-0.004f);
-    }*/
-    private void Update()
-    {
-        
-    }
 }

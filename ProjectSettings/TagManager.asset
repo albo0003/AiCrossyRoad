@@ -9,6 +9,7 @@ TagManager:
   - LilliPad
   - Water
   - Wall
+  - TrainTrack
   layers:
   - Default
   - TransparentFX

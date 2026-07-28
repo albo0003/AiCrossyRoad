@@ -18,6 +18,10 @@ public class Log : MonoBehaviour
         if (startZPos - transform.position.z < -34 || startZPos - transform.position.z > 34)
         {
             logSpawner.logs.Remove(gameObject);
+            if (transform.GetComponentInChildren<PlayerScript>())
+            {
+                transform.GetComponentInChildren<PlayerScript>().transform.parent = null;
+            }
             Destroy(gameObject);
         }
 

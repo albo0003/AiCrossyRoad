@@ -1,0 +1,65 @@
+{
+    "JamesAi": {
+        "checkpoints": [
+            {
+                "steps": 4499978,
+                "file_path": "results\\JamesAi_v3\\JamesAi\\JamesAi-4499978.onnx",
+                "reward": 6.228045951236378,
+                "creation_time": 1784440966.8027563,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v3\\JamesAi\\JamesAi-4499978.pt"
+                ]
+            },
+            {
+                "steps": 4999951,
+                "file_path": "results\\JamesAi_v3\\JamesAi\\JamesAi-4999951.onnx",
+                "reward": 10.302567533651988,
+                "creation_time": 1784477295.3830364,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v3\\JamesAi\\JamesAi-4999951.pt"
+                ]
+            },
+            {
+                "steps": 5070233,
+                "file_path": "results\\JamesAi_v3\\JamesAi\\JamesAi-5070233.onnx",
+                "reward": null,
+                "creation_time": 1784481527.6226637,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v3\\JamesAi\\JamesAi-5070233.pt"
+                ]
+            },
+            {
+                "steps": 5499993,
+                "file_path": "results\\JamesAi_v3\\JamesAi\\JamesAi-5499993.onnx",
+                "reward": 8.112545984924179,
+                "creation_time": 1784531207.4899957,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v3\\JamesAi\\JamesAi-5499993.pt"
+                ]
+            },
+            {
+                "steps": 5840276,
+                "file_path": "results\\JamesAi_v3\\JamesAi\\JamesAi-5840276.onnx",
+                "reward": 10.026273685010066,
+                "creation_time": 1784551896.8035479,
+                "auxillary_file_paths": [
+                    "results\\JamesAi_v3\\JamesAi\\JamesAi-5840276.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 5840276,
+            "file_path": "results\\JamesAi_v3\\JamesAi.onnx",
+            "reward": 10.026273685010066,
+            "creation_time": 1784551896.8035479,
+            "auxillary_file_paths": [
+                "results\\JamesAi_v3\\JamesAi\\JamesAi-5840276.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.2.0.dev0",
+        "torch_version": "1.13.1+cpu"
+    }
+}
